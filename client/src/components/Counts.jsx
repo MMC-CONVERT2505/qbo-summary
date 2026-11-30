@@ -151,7 +151,7 @@ export function AttachmentsSection({ attachments, rangeLabel }) {
       title="Attachments"
       note={
         [
-          rangeLabel ? `uploaded ${rangeLabel.toLowerCase()}` : null,
+          rangeLabel ? `on transactions dated ${rangeLabel.toLowerCase()}` : null,
           `${count(attachments.total)} total`,
           mb ? `${mb} MB` : null,
           attachments.notes ? `${count(attachments.notes)} are notes, not files` : null,
@@ -169,7 +169,7 @@ export function AttachmentsSection({ attachments, rangeLabel }) {
           { key: 'files', header: 'Records with attachments', align: 'right', render: (v) => <Odometer value={v ?? 0} /> },
           { key: 'links', header: 'Attachment links', align: 'right', render: (v) => <Odometer value={v ?? 0} /> },
         ]}
-        emptyMessage="No attachments are linked to records in this file."
+        emptyMessage="No attachments are linked to transactions in this period."
       />
     </Section>
   );

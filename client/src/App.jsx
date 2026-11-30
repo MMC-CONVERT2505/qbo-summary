@@ -57,7 +57,7 @@ function Totals({ summary }) {
         <Odometer value={summary.attachments?.total ?? 0} />
         <div className="total__s">
           {mb ? `${mb} MB · ` : ''}
-          {count(summary.attachments?.documents)} files
+          {count(summary.attachments?.documents)} files · on this period's transactions
         </div>
       </div>
     </div>

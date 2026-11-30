@@ -223,12 +223,13 @@ export async function buildExcel(summary) {
     const attSheet = wb.addWorksheet('Attachments');
     attSheet.columns = [{ width: 30 }, { width: 20 }];
     const statRows = [
-      ['Total attachments', att.total],
-      ['Attachable records', att.totalAttachables],
+      [`Attachment links (transactions dated ${summary.periods.current.label})`, att.total],
       ['Documents (with a file)', att.documents],
       ['Notes (no file)', att.notes],
+      ['Size (MB)', mb ? Number(mb) : 'n/a'],
+      ['All attachments in file (any date)', att.totalAttachables],
+      ['Links to list records (not dated)', att.listLinks ?? 'n/a'],
       ['Unlinked to any record', att.unlinked],
-      ['Total size (MB)', mb ? Number(mb) : 'n/a'],
       ['List truncated at cap', att.truncated ? 'Yes' : 'No'],
     ];
     statRows.forEach(([k, v]) => {
