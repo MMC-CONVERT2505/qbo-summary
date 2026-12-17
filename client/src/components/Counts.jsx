@@ -154,6 +154,7 @@ export function AttachmentsSection({ attachments, rangeLabel }) {
           rangeLabel ? `on transactions dated ${rangeLabel.toLowerCase()}` : null,
           `${count(attachments.total)} total`,
           mb ? `${mb} MB` : null,
+          attachments.outsidePeriod ? `${count(attachments.outsidePeriod)} more on transactions outside this period` : null,
           attachments.notes ? `${count(attachments.notes)} are notes, not files` : null,
           attachments.truncated ? 'list truncated' : null,
         ]

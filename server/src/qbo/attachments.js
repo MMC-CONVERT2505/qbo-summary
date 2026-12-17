@@ -96,6 +96,9 @@ export async function fetchAttachments(realmId, { range, maxRecords = 20000 } = 
   const byType = new Map(ATTACHABLE_TYPES.map((t) => [t, { type: t, files: 0, links: 0 }]));
   let unlinked = 0;
   let listLinks = 0;
+  // Attachments on transactions, but none of those transactions fall in the
+  // period (or they no longer exist). Explains "File profile says 8, card says 0".
+  let outsidePeriod = 0;
   let documents = 0;
   let notes = 0;
   let totalBytes = 0;
@@ -112,6 +115,7 @@ export async function fetchAttachments(realmId, { range, maxRecords = 20000 } = 
 
     const seen = new Set();
     let hasPeriodLink = false;
+    let hasTxnLink = false;
     for (const ref of refs) {
       const type = ref.EntityRef?.type;
       const id = ref.EntityRef?.value;
@@ -120,6 +124,7 @@ export async function fetchAttachments(realmId, { range, maxRecords = 20000 } = 
         listLinks += 1;
         continue;
       }
+      hasTxnLink = true;
       if (!isInPeriod(type, id)) continue;
       hasPeriodLink = true;
       if (!byType.has(type)) byType.set(type, { type, files: 0, links: 0 });
@@ -130,6 +135,8 @@ export async function fetchAttachments(realmId, { range, maxRecords = 20000 } = 
         seen.add(type);
       }
     }
+
+    if (hasTxnLink && !hasPeriodLink) outsidePeriod += 1;
 
     if (hasPeriodLink) {
       // An Attachable with no FileName is a note, not a document.
@@ -162,6 +169,7 @@ export async function fetchAttachments(realmId, { range, maxRecords = 20000 } = 
     totalAttachables: rows.length,
     fileBytes,
     listLinks,
+    outsidePeriod,
     unlinked,
     truncated: rows.length >= maxRecords,
     perEntity,

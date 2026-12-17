@@ -229,6 +229,7 @@ export async function buildExcel(summary) {
       ['Notes (no file)', att.notes],
       ['Size (MB)', mb ? Number(mb) : 'n/a'],
       ['All attachments in file (any date)', att.totalAttachables],
+      ['On transactions outside this period', att.outsidePeriod ?? 'n/a'],
       ['Links to list records (not dated)', att.listLinks ?? 'n/a'],
       ['Unlinked to any record', att.unlinked],
       ['List truncated at cap', att.truncated ? 'Yes' : 'No'],

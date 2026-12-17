@@ -58,6 +58,9 @@ function Totals({ summary }) {
         <div className="total__s">
           {mb ? `${mb} MB · ` : ''}
           on this period's transactions
+          {summary.attachments?.outsidePeriod
+            ? ` · ${count(summary.attachments.outsidePeriod)} more on other dates`
+            : ''}
         </div>
       </div>
     </div>
