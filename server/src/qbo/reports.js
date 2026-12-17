@@ -182,7 +182,10 @@ const none = async () => ({ ok: true, data: null });
 /** Phase 2 payload: every financial figure the dashboard needs, in parallel. */
 export async function fetchFinancials(realmId, periods, options = {}) {
   const [current, priorYtd, priorFull, ar, ap, cash] = await Promise.all([
-    settled('P&L current', () => fetchProfitAndLoss(realmId, periods.current, options)),
+    // `ytd` exists only in 1Y + YTD mode, where `current` is the wider
+    // two-year data window but the P&L comparison is still this YTD vs the
+    // same days last year.
+    settled('P&L current', () => fetchProfitAndLoss(realmId, periods.ytd ?? periods.current, options)),
     periods.priorYtd
       ? settled('P&L prior YTD', () => fetchProfitAndLoss(realmId, periods.priorYtd, options))
       : none(),

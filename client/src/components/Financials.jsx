@@ -2,7 +2,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, LabelList,
 } from 'recharts';
 import { Section, Ledger } from './primitives.jsx';
-import { money, compactMoney, percent, figClass } from '../lib/format.js';
+import { money, compactMoney, percent, figClass, ddmmyyyy } from '../lib/format.js';
 
 const LEDGER = '#2f6b4f';
 const RED = '#a8322d';
@@ -145,7 +145,7 @@ export default function Financials(/* { financials } */) {
         </Section>
       )}
 
-      <Section title="Open receivables and payables" note={`As of ${financials.receivables?.asOf ?? '—'}`}>
+      <Section title="Open receivables and payables" note={`As of ${ddmmyyyy(financials.receivables?.asOf)}`}>
         <div className="grid grid--2">
           <AgingChart title="Receivables outstanding" data={financials.receivables} />
           <AgingChart title="Payables outstanding" data={financials.payables} />

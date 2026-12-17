@@ -163,11 +163,18 @@ export function AttachmentsSection({ attachments, rangeLabel }) {
     >
       <Ledger
         rowKey={(r) => r.type}
-        rows={attachments.perEntity}
+        rows={[
+          ...(attachments.perEntity ?? []),
+          // Same number as the Attachments card at the top. An attachment on
+          // both an invoice and a bill shows in both rows above but counts
+          // once here, so the rows can add up to a little more than this.
+          ...(attachments.perEntity?.length
+            ? [{ type: 'All record types', files: attachments.total, __total: true }]
+            : []),
+        ]}
         columns={[
           { key: 'type', header: 'Record type' },
-          { key: 'files', header: 'Records with attachments', align: 'right', render: (v) => <Odometer value={v ?? 0} /> },
-          { key: 'links', header: 'Attachment links', align: 'right', render: (v) => <Odometer value={v ?? 0} /> },
+          { key: 'files', header: 'Attachments', align: 'right', render: (v) => <Odometer value={v ?? 0} /> },
         ]}
         emptyMessage="No attachments are linked to transactions in this period."
       />

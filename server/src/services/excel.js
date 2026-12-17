@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import { fmtDate, fmtDateTime } from '../lib/dates.js';
 
 const INK = 'FF14202B';
 const BAND = 'FFE3EDE1';
@@ -49,13 +50,13 @@ export async function buildExcel(summary) {
   overview.addRow([]);
 
   const facts = [
-    ['Generated', new Date(summary.generatedAt).toLocaleString()],
+    ['Generated', fmtDateTime(summary.generatedAt)],
     ['Realm ID', summary.realmId],
     ['Environment', summary.environment],
     ['Legal name', summary.company.legalName ?? 'n/a'],
     ['Country', summary.company.country ?? 'n/a'],
     ['Email', summary.company.email ?? 'n/a'],
-    ['Company created', summary.company.createdAt ? new Date(summary.company.createdAt).toLocaleDateString() : 'n/a'],
+    ['Company created', summary.company.createdAt ? fmtDate(summary.company.createdAt) : 'n/a'],
     ['Fiscal year starts', summary.company.fiscalYearStartMonth],
     [
       'Reporting period',
@@ -66,13 +67,13 @@ export async function buildExcel(summary) {
       // for a file created in 2021 reads as a bug to a client — show the
       // label with the real end date instead.
       summary.periods.mode === 'inception'
-        ? `Since inception (through ${summary.periods.current.end})`
-        : `${summary.periods.current.start} to ${summary.periods.current.end}`,
+        ? `Since inception (through ${fmtDate(summary.periods.current.end)})`
+        : `${fmtDate(summary.periods.current.start)} to ${fmtDate(summary.periods.current.end)}`,
     ],
-    ...(summary.periods.mode === 'inception'
+    ...(summary.periods.current.actualStart || summary.periods.current.actualEnd
       ? [
-          ['Data actually starts', summary.periods.current.actualStart ?? 'n/a'],
-          ['Data actually ends', summary.periods.current.actualEnd ?? 'n/a'],
+          ['Data actually starts', fmtDate(summary.periods.current.actualStart) || 'n/a'],
+          ['Data actually ends', fmtDate(summary.periods.current.actualEnd) || 'n/a'],
         ]
       : []),
     ['List records', summary.counts.totals.listRecords],
@@ -223,7 +224,7 @@ export async function buildExcel(summary) {
     const attSheet = wb.addWorksheet('Attachments');
     attSheet.columns = [{ width: 30 }, { width: 20 }];
     const statRows = [
-      [`Attachment links (transactions dated ${summary.periods.current.label})`, att.total],
+      [`Total attachments (transactions dated ${summary.periods.current.label})`, att.total],
       ['Documents (with a file)', att.documents],
       ['Notes (no file)', att.notes],
       ['Size (MB)', mb ? Number(mb) : 'n/a'],
@@ -240,16 +241,21 @@ export async function buildExcel(summary) {
     attSheet.addRow([]);
 
     const perEntityStart = attSheet.rowCount + 1;
-    const hdrRow = attSheet.addRow(['Entity type', 'Records with files', 'Total links']);
+    const hdrRow = attSheet.addRow(['Entity type', 'Attachments']);
     styleHeader(hdrRow);
     attSheet.getColumn(2).width = 20;
-    attSheet.getColumn(3).width = 16;
     for (const e of att.perEntity ?? []) {
-      const row = attSheet.addRow([e.type, e.files, e.links]);
+      const row = attSheet.addRow([e.type, e.files]);
       row.getCell(2).numFmt = whole;
-      row.getCell(3).numFmt = whole;
     }
     bandRows(attSheet, perEntityStart + 1);
+    if (att.perEntity?.length) {
+      // An attachment on both an invoice and a bill shows in both rows above
+      // but counts once here, so the rows can add up to slightly more.
+      const totalRow = attSheet.addRow(['All record types', att.total]);
+      totalRow.font = { bold: true };
+      totalRow.getCell(2).numFmt = whole;
+    }
   }
 
   return wb.xlsx.writeBuffer();

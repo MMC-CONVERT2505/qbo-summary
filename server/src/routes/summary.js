@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { getSummary, generateSummary, getCachedSummary } from '../services/summary.js';
 import { buildExcel } from '../services/excel.js';
 import { refreshAll, schedulerStatus } from '../services/scheduler.js';
+import { fmtDate } from '../lib/dates.js';
 
 export const summaryRouter = Router();
 
@@ -36,7 +37,8 @@ async function requireRealm(req, res, next) {
 const slug = (s) => String(s).replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
 
 const filename = (summary, ext) =>
-  `${slug(summary.company.name)}-qbo-summary-${summary.generatedAt.slice(0, 10)}.${ext}`;
+  // dd-mm-yyyy: a filename can't contain "/", so dashes stand in for the slashes.
+  `${slug(summary.company.name)}-qbo-summary-${fmtDate(summary.generatedAt, '-')}.${ext}`;
 
 const VALID_MODES = new Set(['ytd', 'twoYearYtd', 'inception', 'custom']);
 

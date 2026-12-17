@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import AppBar from './AppBar.jsx';
+import { ddmmyyyy, parseDdmmyyyy } from '../lib/format.js';
 
 const RANGE_MODES = [
   ['ytd', 'YTD', 'Current Financial Year'],
@@ -16,13 +17,22 @@ const RANGE_MODES = [
  */
 export default function PeriodScreen({ summary, status, range, onApply, onBack, busy }) {
   const [mode, setMode] = useState(range.mode ?? 'twoYearYtd');
-  const [start, setStart] = useState(range.start ?? '');
-  const [end, setEnd] = useState(range.end ?? '');
+  // Typed as dd/mm/yyyy (a native date picker follows the browser's locale
+  // and can show mm/dd/yyyy), converted to ISO only when applied.
+  const [start, setStart] = useState(range.start ? ddmmyyyy(range.start) : '');
+  const [end, setEnd] = useState(range.end ? ddmmyyyy(range.end) : '');
+
+  const startIso = parseDdmmyyyy(start);
+  const endIso = parseDdmmyyyy(end);
+  const startBad = start !== '' && !startIso;
+  const endBad = end !== '' && !endIso;
+  const orderBad = Boolean(startIso && endIso && startIso > endIso);
+  const customInvalid = !startIso || !endIso || orderBad;
 
   const apply = () => {
     if (mode === 'custom') {
-      if (!start || !end) return;
-      onApply({ mode: 'custom', start, end });
+      if (customInvalid) return;
+      onApply({ mode: 'custom', start: startIso, end: endIso });
     } else {
       onApply({ mode });
     }
@@ -72,9 +82,12 @@ export default function PeriodScreen({ summary, status, range, onApply, onBack, 
               <label htmlFor="range-start">From</label>
               <input
                 id="range-start"
-                type="date"
+                type="text"
+                inputMode="numeric"
+                placeholder="dd/mm/yyyy"
+                autoComplete="off"
                 value={start}
-                max={end || undefined}
+                aria-invalid={startBad}
                 onChange={(e) => setStart(e.target.value)}
               />
             </div>
@@ -82,12 +95,22 @@ export default function PeriodScreen({ summary, status, range, onApply, onBack, 
               <label htmlFor="range-end">To</label>
               <input
                 id="range-end"
-                type="date"
+                type="text"
+                inputMode="numeric"
+                placeholder="dd/mm/yyyy"
+                autoComplete="off"
                 value={end}
-                min={start || undefined}
+                aria-invalid={endBad}
                 onChange={(e) => setEnd(e.target.value)}
               />
             </div>
+            {(startBad || endBad || orderBad) && (
+              <p className="field-error" role="alert" style={{ color: '#b3261e', fontSize: 13, margin: '8px 0 0', flexBasis: '100%' }}>
+                {startBad || endBad
+                  ? 'Enter dates as dd/mm/yyyy, for example 30/11/2026.'
+                  : 'The "From" date must be on or before the "To" date.'}
+              </p>
+            )}
           </div>
         )}
 
@@ -95,7 +118,7 @@ export default function PeriodScreen({ summary, status, range, onApply, onBack, 
           className="btn"
           type="button"
           onClick={apply}
-          disabled={busy || (mode === 'custom' && (!start || !end))}
+          disabled={busy || (mode === 'custom' && customInvalid)}
         >
           {busy ? 'Counting…' : 'Apply and count'}
         </button>

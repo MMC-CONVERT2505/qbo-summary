@@ -34,23 +34,24 @@ export function percent(value, { signed = true, decimals = 1 } = {}) {
   return `${sign}${value.toFixed(decimals)}%`;
 }
 
-/** ISO 'YYYY-MM-DD' -> 'DD/MM/YY'. Plain string split — these are already
+/** ISO 'YYYY-MM-DD' -> 'DD/MM/YYYY'. Plain string split — these are already
  * date-only strings (query params, not timestamps), so no timezone risk
  * the way `new Date(iso)` would have. */
-export function ddmmyy(iso) {
+export function ddmmyyyy(iso) {
   if (!iso) return DASH;
-  const [y, m, d] = iso.split('-');
+  const [y, m, d] = String(iso).slice(0, 10).split('-');
   if (!y || !m || !d) return iso;
-  return `${d}/${m}/${y.slice(2)}`;
+  return `${d}/${m}/${y}`;
 }
 
-export function dateLabel(iso) {
-  if (!iso) return DASH;
-  return new Date(iso).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+/** 'DD/MM/YYYY' typed by a person -> ISO 'YYYY-MM-DD', or null if it isn't a real date. */
+export function parseDdmmyyyy(text) {
+  const m = /^\s*(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\s*$/.exec(text ?? '');
+  if (!m) return null;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const check = new Date(Date.UTC(y, mo - 1, d));
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
 export function relativeTime(iso) {

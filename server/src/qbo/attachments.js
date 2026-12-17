@@ -146,15 +146,18 @@ export async function fetchAttachments(realmId, { range, maxRecords = 20000 } = 
   const totalLinks = perEntity.reduce((sum, b) => sum + b.links, 0);
 
   return {
-    // The headline figure — attachment links to transactions dated inside
-    // the period. One file linked to 3 in-period transactions counts as 3:
-    // that's the number of attachment relationships a migration recreates.
-    total: totalLinks,
-    // documents/notes/totalBytes: distinct Attachables with at least one
-    // in-period transaction link.
+    // The one attachment count shown everywhere (card, section, Excel):
+    // distinct attachments with at least one link to a transaction dated
+    // inside the period. A file linked to 3 in-period transactions counts
+    // once — same unit as the File profile's all-time Attachable count, so
+    // "since inception" lines up with it.
+    total: documents + notes,
+    // documents/notes/totalBytes: the same distinct set, split by kind.
     documents,
     notes,
     totalBytes,
+    // Reference only — not shown in the UI.
+    totalLinks,
     // Whole-file context, not period-scoped.
     totalAttachables: rows.length,
     fileBytes,

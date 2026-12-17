@@ -1,3 +1,5 @@
+import { fmtDate } from '../lib/dates.js';
+
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -60,7 +62,25 @@ export function resolvePeriods(companyInfo, range = { mode: 'twoYearYtd' }, asOf
   const mode = range?.mode ?? 'twoYearYtd';
 
   if (mode === 'twoYearYtd') {
-    return { mode, fiscalYearStartMonth: base.fiscalYearStartMonth, ...base };
+    // "1Y + YTD" = last full financial year + the current one to date, so
+    // the DATA window (counts, attachments, banner dates) must run from the
+    // start of last FY through today. It used to be just the current FY to
+    // date — identical to plain YTD — so a 1Y + YTD run showed YTD dates and
+    // YTD counts. `ytd` keeps the old current-FY-to-date span for the P&L
+    // comparison (this YTD vs the same days last year), which is a different
+    // question from "what's in the file for these two years".
+    const span = {
+      label: `${base.priorFull.label.replace(/ full year$/, '')} + ${base.current.label}`,
+      start: base.priorFull.start,
+      end: base.current.end,
+    };
+    return {
+      mode,
+      fiscalYearStartMonth: base.fiscalYearStartMonth,
+      ...base,
+      current: span,
+      ytd: base.current,
+    };
   }
 
   if (mode === 'ytd') {
@@ -96,7 +116,11 @@ export function resolvePeriods(companyInfo, range = { mode: 'twoYearYtd' }, asOf
   return {
     mode,
     fiscalYearStartMonth: base.fiscalYearStartMonth,
-    current: { label: `${range.start} – ${range.end}`, start: range.start, end: range.end },
+    current: {
+      label: `${fmtDate(range.start)} – ${fmtDate(range.end)}`,
+      start: range.start,
+      end: range.end,
+    },
     priorYtd: null,
     priorFull: null,
     asOf: base.asOf,
